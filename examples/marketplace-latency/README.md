@@ -16,15 +16,19 @@ I added 0.90 simulated seconds to the second quote response (previously no added
 
 ## What happened
 
-Both sellers sent quotes at 0.60 s (ev-17, ev-19). B listed at $19.95 and A at $21.00. The delay hit B’s message `m-4` (ev-20). It arrived **after the buyer chose A but before it accepted A’s counteroffer**.
+**Full event logs** &nbsp; [Baseline (65 events)](traces/baseline/events.jsonl) · [Delayed quote (66 events)](traces/latency/events.jsonl)
+
+Each file is an unedited copy of the run’s `events.jsonl`. Select an event in the table to jump to its original line.
+
+Both sellers sent quotes at 0.60 s (ev-17, ev-19). B listed at $19.95 and A at $21.00. The delay hit B’s message `m-4` ([ev-20](traces/latency/events.jsonl#L20)). It arrived **after the buyer chose A but before it accepted A’s counteroffer**.
 
 | Evidence in `events.jsonl` | Baseline | One delayed quote |
 | --- | --- | --- |
-| B’s quote arrives | 0.70 s (ev-21) | 1.60 s (ev-25) |
-| Negotiation starts | B at 1.50 s (ev-22) | A at 1.50 s (ev-22) |
-| Accepted unit price | $17.95 at 1.70 s (ev-29) | $18.90 at 1.70 s (ev-30) |
-| Only seller asked in round two | B (ev-43) | A (ev-44) |
-| Total for four units | $71.80 (ev-37, ev-61) | $75.60 (ev-38, ev-62) |
+| B’s quote arrives | 0.70 s ([ev-21](traces/baseline/events.jsonl#L21)) | 1.60 s ([ev-25](traces/latency/events.jsonl#L25)) |
+| Negotiation starts | B at 1.50 s ([ev-22](traces/baseline/events.jsonl#L22)) | A at 1.50 s ([ev-22](traces/latency/events.jsonl#L22)) |
+| Accepted unit price | $17.95 at 1.70 s ([ev-29](traces/baseline/events.jsonl#L29)) | $18.90 at 1.70 s ([ev-30](traces/latency/events.jsonl#L30)) |
+| Only seller asked in round two | B ([ev-43](traces/baseline/events.jsonl#L43)) | A ([ev-44](traces/latency/events.jsonl#L44)) |
+| Total for four units | $71.80 ([ev-37](traces/baseline/events.jsonl#L37), [ev-61](traces/baseline/events.jsonl#L61)) | $75.60 ([ev-38](traces/latency/events.jsonl#L38), [ev-62](traces/latency/events.jsonl#L62)) |
 
 **The buyer spent $3.80 more (+5.29%).** Half the increase came in round two, when nothing was delayed. Both runs passed all eight checks. The [evaluator](../../src/nandatown/sim/validators.py#L945-L985) checks memory reuse without measuring the cost of skipping a fresh comparison.
 
@@ -50,7 +54,7 @@ nandatown run marketplace --seed 42 --out runs/baseline
 nandatown run examples/marketplace-latency/marketplace.yaml --seed 42 --out runs/latency
 ```
 
-Both bundles passed `nandatown verify <bundle-directory>` with evaluator `lab-0.2.6`. To repeat the timing check, change only `delay` to 0.79, 0.80 and 0.81 in turn.
+Run `nandatown verify <bundle-directory>` on each new bundle. Both original bundles passed with evaluator `lab-0.2.6`. The linked files contain the event logs only. To repeat the timing check, change only `delay` to 0.79, 0.80 and 0.81 in turn.
 
 ## Assistance
 
